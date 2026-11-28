@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HITV - كل شي</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
+body{background:#0a0a0a;color:#fff;padding-bottom:80px}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 15px;background:#111;position:sticky;top:0;z-index:20}
+.logo{font-size:26px;font-weight:900;color:#e50914}.logo span{color:#fff}
+.search input{padding:9px 12px;border-radius:20px;border:none;width:140px;background:#222;color:#fff;outline:none}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 15px;position:sticky;top:55px;background:#0a0a0a;z-index:10}
+.tabs button{background:#222;color:#fff;border:none;padding:9px 16px;border-radius:20px;white-space:nowrap;cursor:pointer}
+.tabs button.active{background:#e50914}
+.hero{margin:10px 15px;border-radius:15px;height:220px;background:linear-gradient(to top,#000,transparent),url('https://image.tmdb.org/t/p/w1280/8ZTVqvKDQ8emSGUEMjsS4yHAwrp.jpg');background-size:cover;background-position:center;display:flex;flex-direction:column;justify-content:flex-end;padding:15px}
+.hero h1{font-size:24px}.hero p{color:#ddd;font-size:13px;margin:5px 0}
+.btn{background:#e50914;color:#fff;border:none;padding:10px 22px;border-radius:25px;font-weight:bold;margin-top:5px;cursor:pointer}
+section{padding:15px}
+h2{font-size:19px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.card{background:#1a1a1a;border-radius:12px;overflow:hidden}
+.card img{width:100%;height:160px;object-fit:cover}
+.card h3{font-size:13px;padding:7px 8px;height:32px;overflow:hidden}
+.card p{font-size:11px;color:#aaa;padding:0 8px}
+.actions{display:flex;gap:5px;padding:8px}
+.actions button{flex:1;border:none;padding:8px 0;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer}
+.play{background:#e50914;color:#fff}
+.down{background:#222;color:#fff}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#111;display:flex;justify-content:space-around;padding:12px 0;font-size:12px}
+.bottom div{text-align:center;cursor:pointer;color:#aaa}
+.bottom div.active{color:#fff}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">HI<span>TV</span></div>
+<div class="search"><input id="searchInput" oninput="searchNow()" type="text" placeholder="🔍 ابحث..."></div>
+</header>
+
+<div class="tabs">
+<button class="active" onclick="showCat('all',this)">الكل</button>
+<button onclick="showCat('arab',this)">🇸🇦 عربية</button>
+<button onclick="showCat('gulf',this)">🇦🇪 خليجية</button>
+<button onclick="showCat('korean',this)">🇰🇷 كورية</button>
+<button onclick="showCat('chinese',this)">🇨🇳 صينية</button>
+<button onclick="showCat('foreign',this)">🇺🇸 أجنبية</button>
+<button onclick="showCat('movies',this)">🎬 افلام</button>
+</div>
+
+<div class="hero">
+<h1>شاهد كل شي مجاناً</h1>
+<p>عربية - خليجية - كورية - صينية - أجنبية - افلام</p>
+<button class="btn" onclick="alert('استمتع بالمشاهدة ❤️')">▶ تشغيل الآن</button>
+</div>
+
+<div id="content"></div>
+
+<div class="bottom">
+<div class="active">🏠<br>الرئيسية</div>
+<div onclick="showCat('movies',document.querySelectorAll('.tabs button')[6])">🎬<br>افلام</div>
+<div onclick="showCat('foreign',document.querySelectorAll('.tabs button')[5])">🇺🇸<br>أجنبية</div>
+<div onclick="alert('قسم التحميلات')">⬇️<br>تحميلاتي</div>
+<div>👤<br>حسابي</div>
+</div>
+
+<script>
+const data = [
+ // عربية
+ {cat:'arab',type:'مسلسل عربي',title:'جعفر العمدة',year:'2023',img:'https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg'},
+ {cat:'arab',type:'مسلسل عربي',title:'العتاولة',year:'2024',img:'https://image.tmdb.org/t/p/w500/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg'},
+ {cat:'arab',type:'مسلسل عربي',title:'باب الحارة',year:'2024',img:'https://image.tmdb.org/t/p/w500/1E5baAaEse26fej7uHcjOgEE2t2.jpg'},
+ // خليجية
+ {cat:'gulf',type:'مسلسل خليجي',title:'شباب البومب 12',year:'2024',img:'https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg'},
+ {cat:'gulf',type:'مسلسل خليجي',title:'خريف القلب',year:'2024',img:'https://image.tmdb.org/t/p/w500/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg'},
+ {cat:'gulf',type:'مسلسل خليجي',title:'سكة سفر',year:'2023',img:'https://image.tmdb.org/t/p/w500/1E5baAaEse26fej7uHcjOgEE2t2.jpg'},
+ // كورية
+ {cat:'korean',type:'مسلسل كوري',title:'Squid Game - لعبة الحبار',year:'2024',img:'https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg'},
+ {cat:'korean',type:'مسلسل كوري',title:'Queen of Tears',year:'2024',img:'https://image.tmdb.org/t/p/w500/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg'},
+ {cat:'korean',type:'مسلسل كوري',title:'Vincenzo',year:'2021',img:'https://image.tmdb.org/t/p/w500/1E5baAaEse26fej7uHcjOgEE2t2.jpg'},
+ // صينية
+ {cat:'chinese',type:'مسلسل صيني',title:'Hidden Love - حب خفي',year:'2023',img:'https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg'},
+ {cat:'chinese',type:'مسلسل صيني',title:'Love Between Fairy',year:'2022',img:'https://image.tmdb.org/t/p/w500/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg'},
+ {cat:'chinese',type:'مسلسل صيني',title:'Till The End Of Moon',year:'2023',img:'https://image.tmdb.org/t/p/w500/1E5baAaEse26fej7uHcjOgEE2t2.jpg'},
+ // أجنبية - مسلسلات
+ {cat:'foreign',type:'مسلسل أجنبي',title:'Breaking Bad',year:'2008',img:'https://image.tmdb.org/t/p/w500/ggFHVNu6YYI5L9pCfOacjizRGt.jpg'},
+ {cat:'foreign',type:'مسلسل أجنبي',title:'Game of Thrones',year:'2011',img:'https://image.tmdb.org/t/p/w500/u3bZgnGQ9T01sWNhyveQz0wH0H0t.jpg'},
+ {cat:'foreign',type:'مسلسل أجنبي',title:'Money Heist - La Casa de Papel',year:'2017',img:'https://image.tmdb.org/t/p/w500/reEMJA1uzscCbkpeRJeTT2bjqUp.jpg'},
+ {cat:'foreign',type:'مسلسل أجنبي',title:'Stranger Things',year:'2016',img:'https://image.tmdb.org/t/p/w500/49WJfeN0moxb9IPfGn8AIqMGskD.jpg'},
+ {cat:'foreign',type:'مسلسل أجنبي',title:'Wednesday',year:'2022',img:'https://image.tmdb.org/t/p/w500/9PFonBhy4cQy7Jz20NpMygczOkv.jpg'},
+ {cat:'foreign',type:'مسلسل أجنبي',title:'Peaky Blinders',year:'2013',img:'https://image.tmdb.org/t/p/w500/vUUqzWa2LnHIVqkaKVl
